@@ -132,19 +132,36 @@ async function readEasyGenZip(z,dataName){
     return blocks;
   }
 
+  // Look of the original: logo, cover picture and main color.
+  let logo=null,cover=null,color='#a92420';
+  const theme=z.file(root+'themeSettings.js');
+  if(theme){
+    try{
+      const raw=await theme.async('string');
+      const br=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1)).branding||{};
+      const picture=(path,alt)=>{const s=path?asset(path):'';return s?{type:'image',src:s,alt}:null};
+      if(br.logo&&br.logo.allowToShowLogo!==false)logo=picture(br.logo.url,'Logo');
+      cover=picture(br.background?.header?.image?.url,'Cover picture');
+      const main=(br.colors||[]).find(c=>c.key==='main-color');
+      if(main&&/^#[0-9a-f]{6}$/i.test(main.value))color=main.value;
+    }catch(e){unsupported.push('The logo and cover picture could not be read.')}
+  }
+
   let description='';
   for(const c of data.introductions||[])for(const b of await contentBlocks(c.id,[]))if(b.type==='text')description+=b.html;
   const lessons=[];
   for(const sec of data.sections){
     const blocks=[];
+    const banner=sec.imageUrl?asset(txt(sec.imageUrl)):'';
     for(const s of sec.questions||[]){
       const b=await screenBlocks(s);
       if(b.length&&blocks.length)blocks.push({type:'divider'});
       blocks.push(...b);
     }
+    if(banner)blocks.unshift({type:'image',src:banner,alt:'Section picture: '+txt(sec.title),caption:'',banner:true});
     lessons.push({title:txt(sec.title)||'Lesson '+(lessons.length+1),description:'',blocks});
   }
-  const model={version:1,title:txt(data.title)||'Recovered course',description,color:'#a92420',cover:null,lessons};
+  const model={version:1,title:txt(data.title)||'Recovered course',description,color,cover,logo,lessons};
   for(const [full,name] of used)assets.set(name,await z.file(full).async('uint8array'));
   const report={
     source:'EasyGenerator',title:model.title,lessons:lessons.length,

@@ -322,7 +322,9 @@ function renderMain(){
                   h('button',{type:'button',class:'ghost',onclick:()=>pickFile('image/*',async f=>{m.cover={type:'image',src:await addAsset(f),alt:c.alt||''};touch();rr()})},c.src?'Replace picture':'Choose a picture'),
                   c.src?h('button',{type:'button',class:'ghost danger',onclick:()=>{m.cover=null;touch();rr()}},'Remove'):null),
                 c.src?field('Description for screen readers',textIn(c.alt,v=>m.cover.alt=v)):null);
-            })()))));
+            })())),
+        m.logo?h('div',{},h('span',{class:'lbl'},'Logo'),h('img',{class:'thumb',src:assetURL(m.logo.src),alt:m.logo.alt||'',style:'max-width:240px'}),
+          h('div',{class:'row'},h('button',{type:'button',class:'ghost danger',onclick:()=>{m.logo=null;touch();renderMain()}},'Remove logo'))):null));
     return;
   }
   const l=m.lessons[S.sel];
