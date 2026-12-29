@@ -168,7 +168,7 @@ async function readRiseZip(z){
   return {model,assets,report};
 }
 
-/* Open either a Rise export or a course zip saved by this app. */
+/* Open a Rise export, an EasyGenerator export, or a course zip saved by this app. */
 async function openCourseZip(bytes,Zip){
   const z=await Zip.loadAsync(bytes);
   const own=Object.keys(z.files).find(n=>/(^|\/)course\.json$/i.test(n)&&!z.files[n].dir);
@@ -185,6 +185,8 @@ async function openCourseZip(bytes,Zip){
     if(rp){try{report=JSON.parse(await rp.async('string'))}catch(e){}}
     return {model,assets,report,source:'project'};
   }
+  const eg=findEasyGenData(z);
+  if(eg)return {...await readEasyGenZip(z,eg),source:'easygenerator'};
   const r=await readRiseZip(z);
   return {...r,source:'rise'};
 }

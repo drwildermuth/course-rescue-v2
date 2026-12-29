@@ -1,41 +1,36 @@
-RISE RESCUE + EDITOR (version 2)
-================================
+COURSE RESCUE (version 3)
+=========================
 
 What it does
 ------------
-1. RESCUE: open a Rise course exported with Share > Export > Web (the .zip).
-   The app rebuilds the course as a plain website that never expires.
-2. EDIT: change titles and text, add or remove lessons, and add questions
-   (multiple choice, multiple response, matching, fill in the blank) plus
-   open-ended questions, which Rise does not have.
-3. DOWNLOAD: you get one zip with the finished website (index.html + assets)
-   and a course.json file. Drop that zip back into the app any time to keep editing.
+1. OPEN a course zip:
+   - Articulate Rise: Share > Export > Web
+   - EasyGenerator: the HTML or SCORM download
+   - any zip you downloaded from this app
+2. EDIT: titles, text, pictures, videos (files, or YouTube/Loom/Vimeo addresses),
+   lessons and questions (multiple choice, multiple response, matching,
+   fill in the blank, open-ended).
+3. DOWNLOAD:
+   - "Download for Canvas": a SCORM 1.2 zip. Upload it as is, as a graded
+     assignment. The score or completion goes to the gradebook.
+   - "Download website": a plain website (index.html + assets).
 
+Keep the downloaded zip. Open it here to edit the course again.
 Everything happens in your browser. Nothing is uploaded anywhere.
 
-How to use it
--------------
-- Go to the app's GitHub Pages address, drop in the Rise zip (or a zip you
-  saved earlier), or choose "Start a new course from scratch".
-- Edit, use Preview to try it, then Download course.
-- To publish: unzip and upload the contents to a GitHub repository, then turn on
-  GitHub Pages (Settings > Pages > main branch). Open index.html to test locally.
-
-Open-ended questions
---------------------
-The learner types an answer; it is saved on their own device. A "Download my
-answers" button in the course menu gives them a text file (with their name)
-to send to the instructor. Answers are not sent automatically.
+Canvas notes
+------------
+- Open-ended answers typed inside a course are not sent to Canvas. The Canvas
+  download can ask students to answer those questions in Canvas instead.
+- Test each course in Canvas Student View before students use it.
 
 Limits
 ------
-- Only Rise "Web" exports are supported. Storyline exports are a different format.
-- No SCORM and no grade reporting.
-- In the editor preview, tabs and flashcards appear as expandable sections.
-- If the rescue report lists anything missing or unsupported, send it
-  (recovery-report.json, inside the downloaded zip) for a fix.
+- Other authoring tools (Storyline, iSpring and so on) are not supported.
+- Courses look like this app's design, not like the original tool.
 
-Files in this repository
-------------------------
-index.html (app), render.js (course website builder), rise.js (Rise reader),
+Files
+-----
+index.html (app), render.js (course builder), rise.js (Rise reader),
+easygen.js (EasyGenerator reader), scorm.js (Canvas package),
 editor.js (editor), jszip.min.js (zip library).

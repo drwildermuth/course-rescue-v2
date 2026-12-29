@@ -1,5 +1,5 @@
 /* editor.js
-   The course editor: open a Rise export (or a course saved here), make edits, preview, download.
+   The course editor: open a Rise or EasyGenerator export (or a course saved here), make edits, preview, download.
    Everything runs in the browser; nothing is uploaded. Needs render.js, rise.js and JSZip. */
 
 const S={model:null,assets:new Map(),report:null,sel:-1,dirty:false,urls:new Map(),source:''};
@@ -117,12 +117,13 @@ function blockProblem(b){
     if(!b.src)return 'Choose a file.';
     if(b.type==='image'&&!plain(b.alt))return 'Add a short description for screen readers.';
   }
+  if(b.type==='embed'&&!embeddable(toEmbed(b.url)))return 'Paste a YouTube, Loom or Vimeo address. For other sites, use a Link button.';
   if(b.type==='button'&&!safeURL(b.url))return 'Add a web address starting with https://';
   return '';
 }
 
 /* ---------- block editors ---------- */
-const TYPE_LABEL={text:'Text',image:'Image',audio:'Audio',video:'Video',list:'List',panels:'Expandable sections',steps:'Steps',button:'Link button',divider:'Divider',quiz:'Question'};
+const TYPE_LABEL={text:'Text',image:'Image',audio:'Audio',video:'Video',embed:'Online video',list:'List',panels:'Expandable sections',steps:'Steps',button:'Link button',divider:'Divider',quiz:'Question'};
 const KIND_LABEL={single:'Multiple choice',multiple:'Multiple response',matching:'Matching',fill:'Fill in the blank',open:'Open-ended'};
 
 function mediaEditor(b,rerender,kind){
@@ -187,6 +188,9 @@ function blockBody(b,rerender){
     case 'image':return mediaEditor(b,rerender,'image');
     case 'audio':return mediaEditor(b,rerender,'audio');
     case 'video':return mediaEditor(b,rerender,'video');
+    case 'embed':return [
+      field('Video address (YouTube, Loom or Vimeo)',textIn(b.url,v=>b.url=v.trim(),{placeholder:'https://www.youtube.com/watch?v=…'})),
+      field('Caption (optional)',textIn(plain(b.caption),v=>b.caption=E(v)))];
     case 'divider':return [h('p',{class:'hint'},'A horizontal line between sections.')];
     case 'button':return [
       field('Button label',textIn(b.label,v=>b.label=v)),
@@ -242,6 +246,7 @@ const NEW_BLOCK={
   list:()=>({type:'list',style:'bullet',items:[{html:'',media:[]},{html:'',media:[]}]}),
   panels:()=>({type:'panels',style:'accordion',items:[{title:'',body:'',media:[]},{title:'',body:'',media:[]}]}),
   steps:()=>({type:'steps',items:[{title:'',body:'',media:[]},{title:'',body:'',media:[]}]}),
+  embed:()=>({type:'embed',url:'',caption:''}),
   button:()=>({type:'button',label:'Open activity',url:'',description:''}),
   divider:()=>({type:'divider'}),
   single:()=>({type:'quiz',kind:'single',question:'',options:[{text:'',correct:false,feedback:''},{text:'',correct:false,feedback:''},{text:'',correct:false,feedback:''}],feedbackCorrect:'',feedbackIncorrect:''}),
@@ -250,7 +255,7 @@ const NEW_BLOCK={
   fill:()=>({type:'quiz',kind:'fill',question:'',accepted:[],feedbackCorrect:'',feedbackIncorrect:''}),
   open:()=>({type:'quiz',kind:'open',question:'',modelAnswer:''})
 };
-const CONTENT_CHIPS=[['text','Text'],['image','Image'],['audio','Audio'],['video','Video'],['list','List'],['panels','Expandable sections'],['steps','Steps'],['button','Link button'],['divider','Divider']];
+const CONTENT_CHIPS=[['text','Text'],['image','Image'],['audio','Audio'],['video','Video'],['embed','Online video'],['list','List'],['panels','Expandable sections'],['steps','Steps'],['button','Link button'],['divider','Divider']];
 const QUESTION_CHIPS=[['single','Multiple choice'],['multiple','Multiple response'],['matching','Matching'],['fill','Fill in the blank'],['open','Open-ended']];
 
 function addRow(blocks,at,rerender,first){
@@ -291,10 +296,11 @@ function renderSidebar(){
 function renderMain(){
   const main=$('#main');main.textContent='';
   const m=S.model;
-  if(S.report&&S.source==='rise'&&!renderMain.dismissed){
+  if(S.report&&rescued(S.source)&&!renderMain.dismissed){
+    const from=S.source==='rise'?'Rise':'EasyGenerator';
     const n=(S.report.unsupported||[]).length+(S.report.missing||[]).length;
     main.append(h('div',{class:'banner'},
-      h('span',{},n?`Rescued from Rise. ${n} item${n>1?'s':''} could not be fully rebuilt, so please check the report.`:'Rescued from Rise. Everything was rebuilt. Please still read through each lesson.'),
+      h('span',{},n?`Rescued from ${from}. ${n} item${n>1?'s':''} could not be fully rebuilt, so please check the report.`:`Rescued from ${from}. Everything was rebuilt. Please still read through each lesson.`),
       h('span',{class:'bannerBtns'},
         h('button',{type:'button',class:'ghost',onclick:showReport},'View report'),
         h('button',{type:'button',class:'ghost',onclick:()=>{renderMain.dismissed=true;renderMain()}},'Dismiss'))));
@@ -356,26 +362,56 @@ function showReport(){
     h('p',{class:'hint'},'Blocks that could not be rebuilt automatically. Their text is kept where it could be read.'),list(r.unsupported),
     h('h3',{},'Files that could not be found'),list(r.missing),
     h('h3',{},'Changes from the original'),list(r.changes),
-    h('h3',{},'External links'),h('p',{},(r.externalLinks||0)+' link(s) to outside activities. They are kept but not checked.')));
+    h('h3',{},'External links'),h('p',{},(r.externalLinks!=null?r.externalLinks+' link(s) to outside activities. ':'Outside links and videos ')+'are kept but not checked.')));
 }
 function allProblems(){
   const out=[];
   S.model.lessons.forEach((l,i)=>l.blocks.forEach((b,j)=>{const p=blockProblem(b);if(p)out.push(`Lesson ${i+1}, block ${j+1}: ${p}`)}));
   return out;
 }
-async function download(){
+const rescued=s=>s==='rise'||s==='easygenerator';
+function okWithProblems(){
   const probs=allProblems();
-  if(probs.length&&!confirm(probs.length+' thing(s) still need attention, for example:\n\n'+probs.slice(0,4).join('\n')+'\n\nDownload anyway?'))return;
-  const btn=$('#dl');btn.disabled=true;btn.textContent='Preparing…';
+  return !probs.length||confirm(probs.length+' thing(s) still need attention, for example:\n\n'+probs.slice(0,4).join('\n')+'\n\nDownload anyway?');
+}
+async function saveZip(btn,build,ending,message){
+  const label=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';
   try{
-    const bytes=await buildCourseZip(S.model,S.assets,S.report,JSZip);
+    const bytes=await build();
     const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
-    const a=h('a',{href:url,download:(safeFileName(plain(S.model.title)).replace(/\s+/g,'-').replace(/-{2,}/g,'-').replace(/[-.]+$/,'').slice(0,60)||'course')+'.zip'});
+    const name=safeFileName(plain(S.model.title)).replace(/\s+/g,'-').replace(/-{2,}/g,'-').replace(/[-.]+$/,'').slice(0,60)||'course';
+    const a=h('a',{href:url,download:name+ending+'.zip'});
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     S.dirty=false;$('#saveState').textContent='Downloaded';$('#saveState').classList.remove('dirty');
-    toast('Downloaded. Unzip it to publish the website, or open the zip here again to keep editing.');
+    toast(message);
   }catch(e){toast('Could not build the download: '+e.message)}
-  finally{btn.disabled=false;btn.textContent='Download course'}
+  finally{btn.disabled=false;btn.textContent=label}
+}
+function download(){
+  if(!okWithProblems())return;
+  saveZip($('#dl'),()=>buildCourseZip(S.model,S.assets,S.report,JSZip),'','Downloaded. Unzip it to publish the website, or open the zip here again to keep editing.');
+}
+function canvasDialog(){
+  const quizzes=S.model.lessons.flatMap(l=>l.blocks.filter(b=>b.type==='quiz'));
+  const open=quizzes.filter(b=>b.kind==='open').length,graded=quizzes.length-open;
+  const radio=(name,value,label,on)=>h('label',{class:'pick'},h('input',{type:'radio',name,value,checked:on}),h('span',{},label));
+  const box=h('div',{class:'report'},
+    h('h3',{},'What should Canvas grade?'),
+    graded?radio('grading','score',`The score on the ${graded} question(s) with a right answer. Students may try again.`,true):null,
+    radio('grading','completion','Completion only: finishing every lesson earns full points.',!graded));
+  if(open)box.append(
+    h('h3',{},`Your ${open} open-ended question(s)`),
+    h('p',{class:'hint'},'Canvas does not receive what students type inside the course.'),
+    radio('open','canvas','Show each question and ask students to answer it in Canvas.',true),
+    radio('open','box','Keep the typing box. Students can download their answers and upload them.',false));
+  const go=h('button',{type:'button',class:'primary',onclick:()=>{
+    if(!okWithProblems())return;
+    const val=n=>box.querySelector(`input[name="${n}"]:checked`)?.value;
+    const opts={grading:val('grading'),openInCanvas:val('open')!=='box'};
+    saveZip(go,()=>buildScormZip(S.model,S.assets,S.report,JSZip,opts),'-Canvas-SCORM','Downloaded. Upload this zip to Canvas as is. Do not unzip it.').then(closeModal);
+  }},'Download SCORM file');
+  box.append(h('p',{class:'hint'},'In Canvas, upload the zip through SCORM as a graded assignment, then try it in Student View. Keep the zip: you can open it here again to edit.'),go);
+  openModal('Download for Canvas',box);
 }
 
 /* ---------- start / open ---------- */
@@ -384,9 +420,9 @@ function enterEditor(res){
   renderMain.dismissed=false;
   $('#start').hidden=true;$('#editor').hidden=false;
   $('#courseName').textContent=plain(S.model.title)||'Untitled course';
-  $('#saveState').textContent=res.source==='rise'?'Rescued, not yet downloaded':'Opened';$('#saveState').classList.toggle('dirty',res.source==='rise');
+  $('#saveState').textContent=rescued(res.source)?'Rescued, not yet downloaded':'Opened';$('#saveState').classList.toggle('dirty',rescued(res.source));
   $('#reportBtn').hidden=!S.report;
-  if(res.source==='rise')S.dirty=true;
+  if(rescued(res.source))S.dirty=true;
   renderAll();
 }
 async function openFile(file){
@@ -413,6 +449,7 @@ function init(){
   $('#previewBtn').addEventListener('click',showPreview);
   $('#reportBtn').addEventListener('click',showReport);
   $('#dl').addEventListener('click',download);
+  $('#canvasBtn').addEventListener('click',canvasDialog);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
   window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
 }

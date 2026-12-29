@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rise Rescue: rescue and edit your course</title>
+<title>Course Rescue: rescue and edit your course</title>
 <style>
 :root{--ink:#183743;--muted:#526b73;--line:#d4e0df;--bg:#eef3f3;--acc:#17675f;--accDark:#0f4d47;--q:#b8661a;--qBg:#fff7ee;--danger:#a3281f;--card:#fff}
 *{box-sizing:border-box}
@@ -144,6 +144,8 @@ audio{width:100%;margin:6px 0}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:900px){.shell{grid-template-columns:1fr;height:auto}#side{border-right:0;border-bottom:1px solid var(--line)}#main{padding:20px 16px 80px}.two{grid-template-columns:1fr}}
+.pick{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}.pick input{margin-top:5px;flex:none}
+header button,#dl,#canvasBtn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -151,12 +153,12 @@ audio{width:100%;margin:6px 0}
 <div id="start" class="screen">
   <main>
     <header>
-      <div class="tag0">RESCUE AND EDIT YOUR RISE COURSE · VERSION 2</div>
-      <h1>Rise Rescue</h1>
+      <div class="tag0">RESCUE AND EDIT YOUR COURSES · VERSION 3</div>
+      <h1>Course Rescue</h1>
       <p class="lead">Open your course, fix it, add questions, and keep it online for free.</p>
     </header>
     <section class="panel0">
-      <label class="drop" id="drop"><strong>Choose your original Rise Web ZIP</strong><br><small>Or a course zip you downloaded from this page earlier. You can also drag it here.</small><br><input id="file" type="file" accept=".zip,application/zip"></label>
+      <label class="drop" id="drop"><strong>Choose a Rise or EasyGenerator ZIP</strong><br><small>Rise "Web" export, EasyGenerator HTML or SCORM export, or a zip you downloaded here. You can also drag it here.</small><br><input id="file" type="file" accept=".zip,application/zip"></label>
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <div class="or">or</div>
       <button id="newBtn" class="ghost" type="button">Start a new course from scratch</button>
@@ -168,13 +170,14 @@ audio{width:100%;margin:6px 0}
 <div id="editor" class="screen" hidden>
   <div class="top">
     <button id="closeBtn" class="ghost" type="button">← Close</button>
-    <span class="brand">Rise Rescue</span>
+    <span class="brand">Course Rescue</span>
     <span id="courseName"></span>
     <span class="spacer"></span>
     <span id="saveState"></span>
     <button id="reportBtn" class="ghost" type="button" hidden>Rescue report</button>
     <button id="previewBtn" class="ghost" type="button">Preview</button>
-    <button id="dl" class="primary" type="button">Download course</button>
+    <button id="dl" class="ghost" type="button">Download website</button>
+    <button id="canvasBtn" class="primary" type="button">Download for Canvas</button>
   </div>
   <div class="shell">
     <nav id="side" aria-label="Lessons"></nav>
@@ -188,6 +191,8 @@ audio{width:100%;margin:6px 0}
 <script src="jszip.min.js"></script>
 <script src="render.js"></script>
 <script src="rise.js"></script>
+<script src="easygen.js"></script>
+<script src="scorm.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>
