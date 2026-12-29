@@ -6,7 +6,9 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const safeURL=s=>/^https?:\/\//i.test(String(s))?String(s):'';
 // Keep only a small set of rich-text tags. Attributes are dropped, except safe links.
 function clean(s){return String(s??'').replace(/<(script|style|iframe|object|embed|svg)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'').replace(/<[^>]*>/g,t=>{let m=t.match(/^<(\/?)([a-z0-9]+)\b/i);if(!m)return '';let n=m[2].toLowerCase();if(!['p','div','span','strong','b','em','i','u','s','br','ul','ol','li','h1','h2','h3','h4','blockquote','table','tbody','thead','tr','td','th','a','sub','sup','hr'].includes(n))return '';if(n==='a'&&!m[1]){let a=t.match(/\bhref\s*=\s*(["'])(.*?)\1/i);return '<a'+(a&&safeURL(a[2])?' href="'+E(a[2])+'" target="_blank" rel="noopener noreferrer"':'')+'>'}return '<'+m[1]+n+'>';});}
-function plain(s){return String(s??'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').trim()}
+const ENTITIES={quot:'"','#39':"'",lt:'<',gt:'>',amp:'&',nbsp:' '};
+// Text without tags, with codes such as &#39; turned back into the characters they stand for.
+function plain(s){return String(s??'').replace(/<[^>]*>/g,'').replace(/&(quot|#39|lt|gt|amp|nbsp);/g,(m,c)=>ENTITIES[c]).trim()}
 
 const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',mp4:'video/mp4',webm:'video/webm',vtt:'text/vtt'};
 function mimeOf(name){const m=String(name).toLowerCase().match(/\.([a-z0-9]+)$/);return (m&&MIME[m[1]])||'application/octet-stream'}
@@ -183,7 +185,7 @@ function renderQuiz(b,ctx){
   if(kind==='matching'){
     const pairs=b.pairs||[];
     ctx.qs.push({type:'matching',pairs:pairs.map(()=>0),good:clean(b.feedbackCorrect),bad:clean(b.feedbackIncorrect)});
-    const choices=pairs.map((p,k)=>`<option value="${k}">${E(plain(p.right).replace(/&(quot|#39|lt|gt|amp);/g,(m,c)=>({quot:'"','#39':"'",lt:'<',gt:'>',amp:'&'}[c])))}</option>`).reverse().join('');
+    const choices=pairs.map((p,k)=>`<option value="${k}">${E(plain(p.right))}</option>`).reverse().join('');
     return `<form class="quiz" data-q="${q}"><div class="eyebrow">Knowledge check</div>${clean(b.question)}${pairs.map((p,j)=>`<label class="match">${clean(p.left)}<select required name="m${j}"><option value="">Choose a match</option>${choices}</select></label>`).join('')}${buttons}</form>`;
   }
   ctx.qs.push({type:kind,options:opts.map(o=>({correct:!!o.correct,feedback:clean(o.feedback)})),good:clean(b.feedbackCorrect),bad:clean(b.feedbackIncorrect)});
