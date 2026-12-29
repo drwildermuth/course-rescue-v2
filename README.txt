@@ -20,8 +20,9 @@ Everything happens in your browser. Nothing is uploaded anywhere.
 
 Canvas notes
 ------------
-- Open-ended answers typed inside a course are not sent to Canvas. The Canvas
-  download can ask students to answer those questions in Canvas instead.
+- Open-ended answers are not sent to Canvas automatically. Students download a
+  PDF at the end of the course and upload it to a Canvas assignment (or, if you
+  choose, answer those questions directly in Canvas).
 - Test each course in Canvas Student View before students use it.
 
 Limits

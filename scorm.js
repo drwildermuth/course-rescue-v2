@@ -2,7 +2,7 @@
    Builds a SCORM 1.2 package for Canvas. The same zip can be opened again in the editor.
    Needs render.js, rise.js and JSZip loaded first. */
 
-async function buildScormZip(model,assets,report,Zip,{grading='score',openInCanvas=true}={}){
+async function buildScormZip(model,assets,report,Zip,{grading='score',openInCanvas=false}={}){
   const out=new Zip();
   const title=plain(model.title)||'Course';
   // Students see a note in place of the typing box; the editable copy keeps the questions.

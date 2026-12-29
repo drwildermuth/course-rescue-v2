@@ -404,12 +404,12 @@ function canvasDialog(){
   if(open)box.append(
     h('h3',{},`Your ${open} open-ended question(s)`),
     h('p',{class:'hint'},'Canvas does not receive what students type inside the course.'),
-    radio('open','canvas','Show each question and ask students to answer it in Canvas.',true),
-    radio('open','box','Keep the typing box. Students can download their answers and upload them.',false));
+    radio('open','pdf','Students type in the course, then download a PDF and upload it to Canvas.',true),
+    radio('open','canvas','Show each question and ask students to answer it in Canvas.',false));
   const go=h('button',{type:'button',class:'primary',onclick:()=>{
     if(!okWithProblems())return;
     const val=n=>box.querySelector(`input[name="${n}"]:checked`)?.value;
-    const opts={grading:val('grading'),openInCanvas:val('open')!=='box'};
+    const opts={grading:val('grading'),openInCanvas:val('open')==='canvas'};
     saveZip(go,()=>buildScormZip(S.model,S.assets,S.report,JSZip,opts),'-Canvas-SCORM','Downloaded. Upload this zip to Canvas as is. Do not unzip it.').then(closeModal);
   }},'Download SCORM file');
   box.append(h('p',{class:'hint'},'In Canvas, upload the zip through SCORM as a graded assignment, then try it in Student View. Keep the zip: you can open it here again to edit.'),go);
