@@ -117,7 +117,7 @@ function blockProblem(b){
     if(!b.src)return 'Choose a file.';
     if(b.type==='image'&&!plain(b.alt))return 'Add a short description for screen readers.';
   }
-  if(b.type==='embed'&&!embeddable(toEmbed(b.url)))return 'Paste a YouTube, Loom or Vimeo address. For other sites, use a Link button.';
+  if(b.type==='embed'&&!embeddable(toEmbed(b.url)))return 'Paste a YouTube, Loom, Vimeo or ScreenPal address. For other sites, use a Link button.';
   if(b.type==='button'&&!safeURL(b.url))return 'Add a web address starting with https://';
   return '';
 }
@@ -189,7 +189,7 @@ function blockBody(b,rerender){
     case 'audio':return mediaEditor(b,rerender,'audio');
     case 'video':return mediaEditor(b,rerender,'video');
     case 'embed':return [
-      field('Video address (YouTube, Loom or Vimeo)',textIn(b.url,v=>b.url=v.trim(),{placeholder:'https://www.youtube.com/watch?v=…'})),
+      field('Video address (YouTube, Loom, Vimeo or ScreenPal)',textIn(b.url,v=>b.url=v.trim(),{placeholder:'https://www.youtube.com/watch?v=…'})),
       field('Caption (optional)',textIn(plain(b.caption),v=>b.caption=E(v)))];
     case 'divider':return [h('p',{class:'hint'},'A horizontal line between sections.')];
     case 'button':return [

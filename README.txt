@@ -7,7 +7,7 @@ What it does
    - Articulate Rise: Share > Export > Web
    - EasyGenerator: the HTML or SCORM download
    - any zip you downloaded from this app
-2. EDIT: titles, text, pictures, videos (files, or YouTube/Loom/Vimeo addresses),
+2. EDIT: titles, text, pictures, videos (files, or YouTube/Loom/Vimeo/ScreenPal addresses),
    lessons and questions (multiple choice, multiple response, matching,
    fill in the blank, open-ended).
 3. DOWNLOAD:

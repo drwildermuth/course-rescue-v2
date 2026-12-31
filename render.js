@@ -22,10 +22,15 @@ const DEFAULT_COLOR='#a92420';
 function blankCourse(){return {version:1,title:'Untitled course',description:'<p>Welcome to the course.</p>',color:'#17675f',cover:null,lessons:[{title:'Lesson 1',description:'',blocks:[]}]}}
 
 // Videos that may be shown inside the course.
-const embeddable=u=>/^https:\/\/(www\.)?(youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|loom\.com\/embed\/|player\.vimeo\.com\/video\/)/i.test(String(u));
-// Turns an ordinary YouTube, Loom or Vimeo address into the version that can be embedded.
+const embeddable=u=>/^https:\/\/(www\.)?(youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|loom\.com\/embed\/|player\.vimeo\.com\/video\/|(go\.screenpal\.com|screenpal\.com|[a-z0-9-]+\.screencasthost\.com)\/player\/)/i.test(String(u));
+// Turns an ordinary YouTube, Loom, Vimeo or ScreenPal address (or ScreenPal embed code) into the version that can be embedded.
 function toEmbed(u){
   u=String(u||'').trim();
+  // A pasted ScreenPal embed code: keep the address inside its iframe.
+  const f=u.match(/<iframe[^>]*\ssrc="([^"]+)"/i);if(f)u=f[1].replace(/&amp;/g,'&');
+  // A ScreenPal share link. Captions stay in ScreenPal's player.
+  const sp=u.match(/^https:\/\/(go\.screenpal\.com|screenpal\.com|[a-z0-9-]+\.screencasthost\.com)\/watch\/([\w-]+)/i);
+  if(sp)return 'https://'+sp[1]+'/player/'+sp[2]+'?ff=1&ahc=1&dcc=1&tl=1&bg=transparent&embed=1&cl=1';
   let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/))([\w-]{11})/i);
   if(m){const t=u.match(/[?&](?:t|start)=(\d+)/);return 'https://www.youtube.com/embed/'+m[1]+(t?'?start='+t[1]:'')}
   m=u.match(/loom\.com\/share\/([\w-]+)/i);if(m)return 'https://www.loom.com/embed/'+m[1];
